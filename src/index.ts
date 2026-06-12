@@ -1,8 +1,10 @@
 import * as dotenv from "dotenv";
 import express from "express";
+import swaggerUi from "swagger-ui-express";
 import { notFoundHandler } from "./middleware/not-found.middleware";
 import { errorHandler } from "./middleware/error.middleware";
 import { routes } from "./features/routes";
+import { swaggerDocument } from "./config/swagger";
 
 dotenv.config();
 
@@ -17,6 +19,10 @@ app.use(express.json());
 
 // register routes
 app.use("/", routes);
+app.get("/api-docs.json", (req, res) => {
+  res.json(swaggerDocument);
+});
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 
 // register middleware
