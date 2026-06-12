@@ -16,6 +16,73 @@ const swaggerDoc = {
   },
 };
 
+const schemaExamples = {
+  item: {
+    id: 1,
+    name: "Trail Backpack",
+    description: "Durable hiking backpack with hydration sleeve.",
+    imageUrl: "http://localhost:3000/images/1.jpg",
+    staffReview: "Great for day hikes and weekend trips.",
+  },
+  itemDTO: {
+    id: 1,
+    name: "Trail Backpack",
+    description: "Durable hiking backpack with hydration sleeve.",
+  },
+  customer: {
+    id: "6f496f1f-7ec2-4ecd-96eb-89e95ef5f36f",
+    name: "Alex Rivera",
+    email: "alex.rivera@example.com",
+  },
+  customerDTO: {
+    id: "6f496f1f-7ec2-4ecd-96eb-89e95ef5f36f",
+    name: "Alex Rivera",
+    email: "alex.rivera@example.com",
+  },
+  basicOrder: {
+    id: "f6cb94bc-9d6f-4ffb-bf53-c1a2fdccac86",
+    status: "CREATED",
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+  orderItem: {
+    orderId: "f6cb94bc-9d6f-4ffb-bf53-c1a2fdccac86",
+    item: {
+      id: 1,
+      name: "Trail Backpack",
+    },
+    quantity: 2,
+  },
+  orderDetail: {
+    id: "f6cb94bc-9d6f-4ffb-bf53-c1a2fdccac86",
+    status: "CREATED",
+    createdAt: "2026-01-01T00:00:00.000Z",
+    customer: {
+      id: "6f496f1f-7ec2-4ecd-96eb-89e95ef5f36f",
+      name: "Alex Rivera",
+      email: "alex.rivera@example.com",
+    },
+    items: [
+      {
+        orderId: "f6cb94bc-9d6f-4ffb-bf53-c1a2fdccac86",
+        item: {
+          id: 1,
+          name: "Trail Backpack",
+        },
+        quantity: 2,
+      },
+    ],
+  },
+  orderDTO: {
+    id: "f6cb94bc-9d6f-4ffb-bf53-c1a2fdccac86",
+    customerId: "6f496f1f-7ec2-4ecd-96eb-89e95ef5f36f",
+    status: "CREATED",
+  },
+  orderItemInput: {
+    itemId: 1,
+    quantity: 2,
+  },
+} as const;
+
 // Proper OpenAPI 3.0 schemas injected directly into the merged doc,
 // bypassing swagger-autogen's schema inference which produces ugly recursive output.
 const componentSchemas = {
@@ -23,6 +90,9 @@ const componentSchemas = {
     type: "object",
     properties: {
       message: {type: "string"},
+    },
+    example: {
+      message: "Item Not Found",
     },
   },
   ValidationErrorResponse: {
@@ -40,6 +110,15 @@ const componentSchemas = {
         },
       },
     },
+    example: {
+      message: "Validation failed",
+      details: [
+        {
+          path: "body.rating",
+          message: "Number must be less than or equal to 5",
+        },
+      ],
+    },
   },
   Item: {
     type: "object",
@@ -50,6 +129,7 @@ const componentSchemas = {
       imageUrl: {type: "string"},
       staffReview: {type: "string"},
     },
+    example: schemaExamples.item,
   },
   ItemDetail: {
     type: "object",
@@ -60,6 +140,7 @@ const componentSchemas = {
       imageUrl: {type: "string"},
       staffReview: {type: "string"},
     },
+    example: schemaExamples.item,
   },
   ItemDTO: {
     type: "object",
@@ -68,6 +149,7 @@ const componentSchemas = {
       name: {type: "string"},
       description: {type: "string"},
     },
+    example: schemaExamples.itemDTO,
   },
   Customer: {
     type: "object",
@@ -76,6 +158,7 @@ const componentSchemas = {
       name: {type: "string"},
       email: {type: "string", format: "email"},
     },
+    example: schemaExamples.customer,
   },
   CustomerDTO: {
     type: "object",
@@ -84,6 +167,7 @@ const componentSchemas = {
       name: {type: "string"},
       email: {type: "string", format: "email"},
     },
+    example: schemaExamples.customerDTO,
   },
   BasicOrder: {
     type: "object",
@@ -92,6 +176,7 @@ const componentSchemas = {
       status: {type: "string"},
       createdAt: {type: "string", format: "date-time"},
     },
+    example: schemaExamples.basicOrder,
   },
   OrderItem: {
     type: "object",
@@ -106,6 +191,7 @@ const componentSchemas = {
       },
       quantity: {type: "integer"},
     },
+    example: schemaExamples.orderItem,
   },
   OrderDetail: {
     type: "object",
@@ -126,6 +212,7 @@ const componentSchemas = {
         items: {$ref: "#/components/schemas/OrderItem"},
       },
     },
+    example: schemaExamples.orderDetail,
   },
   OrderDTO: {
     type: "object",
@@ -134,6 +221,7 @@ const componentSchemas = {
       customerId: {type: "string", format: "uuid"},
       status: {type: "string"},
     },
+    example: schemaExamples.orderDTO,
   },
   OrderItemInput: {
     type: "object",
@@ -141,6 +229,7 @@ const componentSchemas = {
       itemId: {type: "integer"},
       quantity: {type: "integer"},
     },
+    example: schemaExamples.orderItemInput,
   },
 };
 
