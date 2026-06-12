@@ -4,7 +4,10 @@ import swaggerUi from "swagger-ui-express";
 import { notFoundHandler } from "./middleware/not-found.middleware";
 import { errorHandler } from "./middleware/error.middleware";
 import { routes } from "./features/routes";
-import { swaggerDocument } from "./config/swagger";
+import {
+  generateSwaggerDocument,
+  swaggerOutputFile,
+} from "./config/swagger-autogen";
 
 dotenv.config();
 
@@ -20,10 +23,17 @@ app.use(express.json());
 // register routes
 app.use("/", routes);
 app.get("/api-docs.json", (req, res) => {
-  res.json(swaggerDocument);
+  res.sendFile(swaggerOutputFile);
 });
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-
+app.use(
+  "/api-docs",
+  swaggerUi.serve,
+  swaggerUi.setup(undefined, {
+    swaggerOptions: {
+      url: "/api-docs.json",
+    },
+  }),
+);
 
 // register middleware
 app.use(express.static("public"));
@@ -31,6 +41,15 @@ app.use(errorHandler);
 app.use(notFoundHandler);
 
 // start server
-app.listen(PORT, () =>
-  console.log(`Server ready at: http://localhost:${PORT}`)
-);
+async function startServer(): Promise<void> {
+  await generateSwaggerDocument();
+
+  app.listen(PORT, () =>
+    console.log(`Server ready at: http://localhost:${PORT}`),
+  );
+}
+
+void startServer().catch((error: unknown) => {
+  console.error("Failed to start server", error);
+  process.exit(1);
+});

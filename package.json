@@ -2,8 +2,9 @@
   "name": "pluralsight-git-ai-agent-era",
   "version": "1.0.0",
   "scripts": {
+    "docs:generate": "ts-node ./src/scripts/generate-swagger.ts",
     "lint": "eslint ./src --fix",
-    "dev": "nodemon ./src/index.ts",
+    "dev": "nodemon --watch src --ext ts,json --ignore public/swagger.json ./src/index.ts",
     "test": "jest --coverage",
     "typecheck": "tsc --noEmit",
     "db:seed": "prisma generate && prisma db seed"
@@ -30,6 +31,7 @@
     "nodemon": "^3.1.14",
     "prisma": "^7.7.0",
     "supertest": "^7.2.2",
+    "swagger-autogen": "^2.23.7",
     "ts-jest": "^29.4.9",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.2",

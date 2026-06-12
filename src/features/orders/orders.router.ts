@@ -15,10 +15,15 @@ import {
   pagingRequestSchema,
 } from "../types";
 import { validate } from "../../middleware/validation.middleware";
-
 export const ordersRouter = express.Router();
 
 ordersRouter.get("/", validate(pagingRequestSchema), async (req, res) => {
+  /* #swagger.tags = ['Orders'] */
+  /* #swagger.summary = 'List orders' */
+  /* #swagger.parameters['start'] = { in: 'query', required: true, type: 'number' } */
+  /* #swagger.parameters['size'] = { in: 'query', required: true, type: 'number' } */
+  /* #swagger.responses[200] = { description: 'Orders', schema: [{ $ref: '#/definitions/BasicOrder' }] } */
+  /* #swagger.responses[400] = { description: 'Validation failed', schema: { $ref: '#/definitions/ValidationErrorResponse' } } */
   const data = pagingRequestSchema.parse(req);
   const orders = await getOrders(data.query.start, data.query.size);
 
@@ -26,6 +31,12 @@ ordersRouter.get("/", validate(pagingRequestSchema), async (req, res) => {
 });
 
 ordersRouter.get("/:id", validate(idUUIDRequestSchema), async (req, res) => {
+  /* #swagger.tags = ['Orders'] */
+  /* #swagger.summary = 'Get order details' */
+  /* #swagger.parameters['id'] = { in: 'path', required: true, type: 'string', format: 'uuid' } */
+  /* #swagger.responses[200] = { description: 'Order detail', schema: { $ref: '#/definitions/OrderDetail' } } */
+  /* #swagger.responses[400] = { description: 'Validation failed', schema: { $ref: '#/definitions/ValidationErrorResponse' } } */
+  /* #swagger.responses[404] = { description: 'Order Not Found', schema: { $ref: '#/definitions/ErrorResponse' } } */
   const data = idUUIDRequestSchema.parse(req);
   const order = await getOrderDetail(data.params.id);
   if (order != null) {
@@ -36,6 +47,12 @@ ordersRouter.get("/:id", validate(idUUIDRequestSchema), async (req, res) => {
 });
 
 ordersRouter.post("/", validate(orderDTORequestSchema), async (req, res) => {
+  /* #swagger.tags = ['Orders'] */
+  /* #swagger.summary = 'Create an order' */
+  /* #swagger.parameters['body'] = { in: 'body', required: true, schema: { $ref: '#/definitions/OrderDTO' } } */
+  /* #swagger.responses[201] = { description: 'Created order', schema: { $ref: '#/definitions/OrderDetail' } } */
+  /* #swagger.responses[400] = { description: 'Validation failed', schema: { $ref: '#/definitions/ValidationErrorResponse' } } */
+  /* #swagger.responses[500] = { description: 'Creation failed', schema: { $ref: '#/definitions/ErrorResponse' } } */
   const data = orderDTORequestSchema.parse(req);
   const order = await upsertOrder(data.body);
   if (order != null) {
@@ -46,6 +63,12 @@ ordersRouter.post("/", validate(orderDTORequestSchema), async (req, res) => {
 });
 
 ordersRouter.delete("/:id", validate(idUUIDRequestSchema), async (req, res) => {
+  /* #swagger.tags = ['Orders'] */
+  /* #swagger.summary = 'Delete an order' */
+  /* #swagger.parameters['id'] = { in: 'path', required: true, type: 'string', format: 'uuid' } */
+  /* #swagger.responses[400] = { description: 'Validation failed', schema: { $ref: '#/definitions/ValidationErrorResponse' } } */
+  /* #swagger.responses[200] = { description: 'Deleted order', schema: { $ref: '#/definitions/OrderDetail' } } */
+  /* #swagger.responses[404] = { description: 'Order Not Found', schema: { $ref: '#/definitions/ErrorResponse' } } */
   const data = idUUIDRequestSchema.parse(req);
   const order = await deleteOrder(data.params.id);
   if (order != null) {
@@ -56,6 +79,12 @@ ordersRouter.delete("/:id", validate(idUUIDRequestSchema), async (req, res) => {
 });
 
 ordersRouter.put("/", validate(orderDTORequestSchema), async (req, res) => {
+  /* #swagger.tags = ['Orders'] */
+  /* #swagger.summary = 'Update an order' */
+  /* #swagger.parameters['body'] = { in: 'body', required: true, schema: { $ref: '#/definitions/OrderDTO' } } */
+  /* #swagger.responses[400] = { description: 'Validation failed', schema: { $ref: '#/definitions/ValidationErrorResponse' } } */
+  /* #swagger.responses[200] = { description: 'Updated order', schema: { $ref: '#/definitions/OrderDetail' } } */
+  /* #swagger.responses[404] = { description: 'Order Not Found', schema: { $ref: '#/definitions/ErrorResponse' } } */
   const data = orderDTORequestSchema.parse(req);
   const order = await upsertOrder(data.body);
   if (order != null) {
@@ -69,6 +98,13 @@ ordersRouter.delete(
   "/:id/items/:itemId",
   validate(idItemIdUUIDRequestSchema),
   async (req, res) => {
+    /* #swagger.tags = ['Orders'] */
+    /* #swagger.summary = 'Remove an item from an order' */
+    /* #swagger.parameters['id'] = { in: 'path', required: true, type: 'string', format: 'uuid' } */
+    /* #swagger.parameters['itemId'] = { in: 'path', required: true, type: 'integer' } */
+    /* #swagger.responses[400] = { description: 'Validation failed', schema: { $ref: '#/definitions/ValidationErrorResponse' } } */
+    /* #swagger.responses[200] = { description: 'Updated order', schema: { $ref: '#/definitions/OrderDetail' } } */
+    /* #swagger.responses[404] = { description: 'Order or Item Not Found', schema: { $ref: '#/definitions/ErrorResponse' } } */
     const data = idItemIdUUIDRequestSchema.parse(req);
     const order = await deleteOrderItem(data.params.id, data.params.itemId);
     if (order != null) {
@@ -83,6 +119,13 @@ ordersRouter.post(
   "/:id/items",
   validate(orderItemsDTORequestSchema),
   async (req, res) => {
+    /* #swagger.tags = ['Orders'] */
+    /* #swagger.summary = 'Add items to an order' */
+    /* #swagger.parameters['id'] = { in: 'path', required: true, type: 'string', format: 'uuid' } */
+    /* #swagger.parameters['body'] = { in: 'body', required: true, schema: [{ $ref: '#/definitions/OrderItemInput' }] } */
+    /* #swagger.responses[201] = { description: 'Updated order detail', schema: { $ref: '#/definitions/OrderDetail' } } */
+    /* #swagger.responses[400] = { description: 'Validation failed', schema: { $ref: '#/definitions/ValidationErrorResponse' } } */
+    /* #swagger.responses[500] = { description: 'Addition failed', schema: { $ref: '#/definitions/ErrorResponse' } } */
     const data = orderItemsDTORequestSchema.parse(req);
     const promises = data.body.map((item) => {
       return addOrderItem(data.params.id, item.itemId, item.quantity);
