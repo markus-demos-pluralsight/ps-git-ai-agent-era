@@ -5,7 +5,8 @@
     "lint": "eslint ./src --fix",
     "dev": "nodemon ./src/index.ts",
     "test": "jest --coverage",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:seed": "prisma generate && prisma db seed"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.7.0",
