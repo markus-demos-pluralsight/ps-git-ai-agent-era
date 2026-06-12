@@ -14,91 +14,132 @@ const swaggerDoc = {
     description: "REST API for items, customers, and orders.",
     version: "1.0.0",
   },
-  host: "localhost:3000",
-  schemes: ["http"],
-  definitions: {
-    ErrorResponse: {
-      message: "string",
+};
+
+// Proper OpenAPI 3.0 schemas injected directly into the merged doc,
+// bypassing swagger-autogen's schema inference which produces ugly recursive output.
+const componentSchemas = {
+  ErrorResponse: {
+    type: "object",
+    properties: {
+      message: {type: "string"},
     },
-    ValidationErrorResponse: {
-      message: "Validation failed",
-      details: [
-        {
-          path: "string",
-          message: "string",
-        },
-      ],
-    },
-    Item: {
-      id: 1,
-      name: "string",
-      description: "string",
-      imageUrl: "string",
-      staffReview: "string",
-    },
-    ItemDetail: {
-      id: 1,
-      name: "string",
-      description: "string",
-      imageUrl: "string",
-      staffReview: "string",
-    },
-    ItemDTO: {
-      id: 1,
-      name: "string",
-      description: "string",
-    },
-    Customer: {
-      id: "string",
-      name: "string",
-      email: "string",
-    },
-    CustomerDTO: {
-      id: "string",
-      name: "string",
-      email: "string",
-    },
-    BasicOrder: {
-      id: "string",
-      status: "string",
-      createdAt: "2026-01-01T00:00:00.000Z",
-    },
-    OrderItem: {
-      orderId: "string",
-      item: {
-        id: 1,
-        name: "string",
-      },
-      quantity: 1,
-    },
-    OrderDetail: {
-      id: "string",
-      status: "string",
-      createdAt: "2026-01-01T00:00:00.000Z",
-      customer: {
-        id: "string",
-        name: "string",
-        email: "string",
-      },
-      items: [
-        {
-          orderId: "string",
-          item: {
-            id: 1,
-            name: "string",
+  },
+  ValidationErrorResponse: {
+    type: "object",
+    properties: {
+      message: {type: "string", example: "Validation failed"},
+      details: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            path: {type: "string"},
+            message: {type: "string"},
           },
-          quantity: 1,
         },
-      ],
+      },
     },
-    OrderDTO: {
-      id: "string",
-      customerId: "string",
-      status: "string",
+  },
+  Item: {
+    type: "object",
+    properties: {
+      id: {type: "integer"},
+      name: {type: "string"},
+      description: {type: "string"},
+      imageUrl: {type: "string"},
+      staffReview: {type: "string"},
     },
-    OrderItemInput: {
-      itemId: 1,
-      quantity: 1,
+  },
+  ItemDetail: {
+    type: "object",
+    properties: {
+      id: {type: "integer"},
+      name: {type: "string"},
+      description: {type: "string"},
+      imageUrl: {type: "string"},
+      staffReview: {type: "string"},
+    },
+  },
+  ItemDTO: {
+    type: "object",
+    properties: {
+      id: {type: "integer"},
+      name: {type: "string"},
+      description: {type: "string"},
+    },
+  },
+  Customer: {
+    type: "object",
+    properties: {
+      id: {type: "string", format: "uuid"},
+      name: {type: "string"},
+      email: {type: "string", format: "email"},
+    },
+  },
+  CustomerDTO: {
+    type: "object",
+    properties: {
+      id: {type: "string", format: "uuid"},
+      name: {type: "string"},
+      email: {type: "string", format: "email"},
+    },
+  },
+  BasicOrder: {
+    type: "object",
+    properties: {
+      id: {type: "string", format: "uuid"},
+      status: {type: "string"},
+      createdAt: {type: "string", format: "date-time"},
+    },
+  },
+  OrderItem: {
+    type: "object",
+    properties: {
+      orderId: {type: "string", format: "uuid"},
+      item: {
+        type: "object",
+        properties: {
+          id: {type: "integer"},
+          name: {type: "string"},
+        },
+      },
+      quantity: {type: "integer"},
+    },
+  },
+  OrderDetail: {
+    type: "object",
+    properties: {
+      id: {type: "string", format: "uuid"},
+      status: {type: "string"},
+      createdAt: {type: "string", format: "date-time"},
+      customer: {
+        type: "object",
+        properties: {
+          id: {type: "string", format: "uuid"},
+          name: {type: "string"},
+          email: {type: "string"},
+        },
+      },
+      items: {
+        type: "array",
+        items: {$ref: "#/components/schemas/OrderItem"},
+      },
+    },
+  },
+  OrderDTO: {
+    type: "object",
+    properties: {
+      id: {type: "string", format: "uuid"},
+      customerId: {type: "string", format: "uuid"},
+      status: {type: "string"},
+    },
+  },
+  OrderItemInput: {
+    type: "object",
+    properties: {
+      itemId: {type: "integer"},
+      quantity: {type: "integer"},
     },
   },
 };
@@ -227,7 +268,7 @@ export async function generateSwaggerDocument(): Promise<void> {
     openapi: "3.0.3",
     info: swaggerDoc.info,
     servers: [{url: "/"}],
-    components: {schemas: {}},
+    components: {schemas: componentSchemas},
     paths: {},
   };
 
@@ -243,8 +284,6 @@ export async function generateSwaggerDocument(): Promise<void> {
 
     const fragmentContent = await readFile(fragmentOutput, "utf-8");
     const fragmentDoc = JSON.parse(fragmentContent) as SwaggerDocWithPaths;
-
-    finalDoc.components = fragmentDoc.components ?? finalDoc.components;
 
     for (const [rawPath, methods] of Object.entries(fragmentDoc.paths ?? {})) {
       const normalizedPath = normalizePath(fragment.prefix, rawPath);
