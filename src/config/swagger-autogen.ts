@@ -81,6 +81,19 @@ const schemaExamples = {
     itemId: 1,
     quantity: 2,
   },
+  review: {
+    id: "6fffd8e3-89fe-42d8-9499-885c6547439f",
+    itemId: 1,
+    customerId: "6f496f1f-7ec2-4ecd-96eb-89e95ef5f36f",
+    rating: 5,
+    content: "Excellent quality and exactly what I needed.",
+    createdAt: "2026-01-02T00:00:00.000Z",
+  },
+  reviewDTO: {
+    customerId: "6f496f1f-7ec2-4ecd-96eb-89e95ef5f36f",
+    rating: 5,
+    content: "Excellent quality and exactly what I needed.",
+  },
 } as const;
 
 // Proper OpenAPI 3.0 schemas injected directly into the merged doc,
@@ -230,6 +243,27 @@ const componentSchemas = {
       quantity: {type: "integer"},
     },
     example: schemaExamples.orderItemInput,
+  },
+  Review: {
+    type: "object",
+    properties: {
+      id: {type: "string", format: "uuid"},
+      itemId: {type: "integer"},
+      customerId: {type: "string", format: "uuid"},
+      rating: {type: "integer"},
+      content: {type: "string", nullable: true},
+      createdAt: {type: "string", format: "date-time"},
+    },
+    example: schemaExamples.review,
+  },
+  ReviewDTO: {
+    type: "object",
+    properties: {
+      customerId: {type: "string", format: "uuid"},
+      rating: {type: "integer", minimum: 1, maximum: 5},
+      content: {type: "string", nullable: true},
+    },
+    example: schemaExamples.reviewDTO,
   },
 };
 

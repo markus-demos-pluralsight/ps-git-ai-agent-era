@@ -1,7 +1,19 @@
 import express from "express";
 import {upsertItem, deleteItem, getItemDetail, getItems} from "./items.service";
-import {idNumberRequestSchema, itemDTORequestSchema} from "../types";
+import {
+  idNumberRequestSchema,
+  itemDTORequestSchema,
+  itemIdNumberRequestSchema,
+  reviewDTORequestSchema,
+  reviewIdItemIdRequestSchema,
+} from "../types";
 import {validate} from "../../middleware/validation.middleware";
+import {
+  createItemReview,
+  deleteItemReview,
+  getItemReview,
+  getItemReviews,
+} from "./reviews.service";
 
 /* #swagger.routePrefix = "/api/items" */
 export const itemsRouter = express.Router();
@@ -34,6 +46,87 @@ itemsRouter.get("/:id", validate(idNumberRequestSchema), async (req, res) => {
     res.status(404).json({message: "Item Not Found"});
   }
 });
+
+itemsRouter.get(
+  "/:itemId/reviews/:id",
+  validate(reviewIdItemIdRequestSchema),
+  async (req, res) => {
+    /* #swagger.tags = ['Items', 'Reviews'] */
+    /* #swagger.summary = 'Get a review for an item' */
+    /* #swagger.parameters['itemId'] = { in: 'path', required: true, type: 'integer' } */
+    /* #swagger.parameters['id'] = { in: 'path', required: true, type: 'string', format: 'uuid' } */
+    /* #swagger.responses[200] = { description: 'Review', schema: { $ref: '#/components/schemas/Review' } } */
+    /* #swagger.responses[400] = { description: 'Validation failed', schema: { $ref: '#/components/schemas/ValidationErrorResponse' } } */
+    /* #swagger.responses[404] = { description: 'Review Not Found', schema: { $ref: '#/components/schemas/ErrorResponse' } } */
+    const data = reviewIdItemIdRequestSchema.parse(req);
+    const review = await getItemReview(data.params.itemId, data.params.id);
+
+    if (review != null) {
+      res.json(review);
+    } else {
+      res.status(404).json({message: "Review Not Found"});
+    }
+  },
+);
+
+itemsRouter.get(
+  "/:itemId/reviews",
+  validate(itemIdNumberRequestSchema),
+  async (req, res) => {
+    /* #swagger.tags = ['Items', 'Reviews'] */
+    /* #swagger.summary = 'List reviews for an item' */
+    /* #swagger.parameters['itemId'] = { in: 'path', required: true, type: 'integer' } */
+    /* #swagger.responses[200] = { description: 'Reviews', schema: [{ $ref: '#/components/schemas/Review' }] } */
+    /* #swagger.responses[400] = { description: 'Validation failed', schema: { $ref: '#/components/schemas/ValidationErrorResponse' } } */
+    const data = itemIdNumberRequestSchema.parse(req);
+    const reviews = await getItemReviews(data.params.itemId);
+    res.json(reviews);
+  },
+);
+
+itemsRouter.post(
+  "/:itemId/reviews",
+  validate(reviewDTORequestSchema),
+  async (req, res) => {
+    /* #swagger.tags = ['Items', 'Reviews'] */
+    /* #swagger.summary = 'Create a review for an item' */
+    /* #swagger.parameters['itemId'] = { in: 'path', required: true, type: 'integer' } */
+    /* #swagger.parameters['body'] = { in: 'body', required: true, schema: { $ref: '#/components/schemas/ReviewDTO' } } */
+    /* #swagger.responses[201] = { description: 'Created review', schema: { $ref: '#/components/schemas/Review' } } */
+    /* #swagger.responses[400] = { description: 'Validation failed', schema: { $ref: '#/components/schemas/ValidationErrorResponse' } } */
+    /* #swagger.responses[404] = { description: 'Item or Customer Not Found', schema: { $ref: '#/components/schemas/ErrorResponse' } } */
+    const data = reviewDTORequestSchema.parse(req);
+    const review = await createItemReview(data.params.itemId, data.body);
+
+    if (review != null) {
+      res.status(201).json(review);
+    } else {
+      res.status(404).json({message: "Item or Customer Not Found"});
+    }
+  },
+);
+
+itemsRouter.delete(
+  "/:itemId/reviews/:id",
+  validate(reviewIdItemIdRequestSchema),
+  async (req, res) => {
+    /* #swagger.tags = ['Items', 'Reviews'] */
+    /* #swagger.summary = 'Delete a review for an item' */
+    /* #swagger.parameters['itemId'] = { in: 'path', required: true, type: 'integer' } */
+    /* #swagger.parameters['id'] = { in: 'path', required: true, type: 'string', format: 'uuid' } */
+    /* #swagger.responses[200] = { description: 'Deleted review', schema: { $ref: '#/components/schemas/Review' } } */
+    /* #swagger.responses[400] = { description: 'Validation failed', schema: { $ref: '#/components/schemas/ValidationErrorResponse' } } */
+    /* #swagger.responses[404] = { description: 'Review Not Found', schema: { $ref: '#/components/schemas/ErrorResponse' } } */
+    const data = reviewIdItemIdRequestSchema.parse(req);
+    const review = await deleteItemReview(data.params.itemId, data.params.id);
+
+    if (review != null) {
+      res.json(review);
+    } else {
+      res.status(404).json({message: "Review Not Found"});
+    }
+  },
+);
 
 itemsRouter.post("/", validate(itemDTORequestSchema), async (req, res) => {
   /* #swagger.tags = ['Items'] */

@@ -3,10 +3,13 @@ import request from "supertest";
 import express, {Express} from "express";
 import {itemsRouter} from "./items.router";
 import * as itemsService from "./items.service";
+import * as reviewsService from "./reviews.service";
 
 jest.mock("./items.service");
+jest.mock("./reviews.service");
 
 const mockItemsService = itemsService as jest.Mocked<typeof itemsService>;
+const mockReviewsService = reviewsService as jest.Mocked<typeof reviewsService>;
 
 describe("items router", () => {
   let app: Express;
@@ -144,6 +147,183 @@ describe("items router", () => {
       const response = await request(app).post("/items").send(item);
 
       expect(response.status).toBe(201);
+    });
+  });
+
+  describe("GET /items/:itemId/reviews", () => {
+    it("should return reviews for item", async () => {
+      const mockReviews = [
+        {
+          id: "550e8400-e29b-41d4-a716-446655440000",
+          itemId: 1,
+          customerId: "550e8400-e29b-41d4-a716-446655440001",
+          rating: 5,
+          content: "Excellent",
+          createdAt: new Date("2026-01-01T00:00:00.000Z"),
+        },
+      ];
+      mockReviewsService.getItemReviews.mockResolvedValue(mockReviews as any);
+
+      const response = await request(app).get("/items/1/reviews");
+
+      expect(response.status).toBe(200);
+      expect(response.body).toHaveLength(1);
+      expect(mockReviewsService.getItemReviews).toHaveBeenCalledWith(1);
+    });
+
+    it("should fail validation for non-numeric item id", async () => {
+      const response = await request(app).get("/items/invalid/reviews");
+
+      expect(response.status).toBe(400);
+    });
+  });
+
+  describe("GET /items/:itemId/reviews/:id", () => {
+    it("should return review by item id and review id", async () => {
+      const review = {
+        id: "550e8400-e29b-41d4-a716-446655440000",
+        itemId: 1,
+        customerId: "550e8400-e29b-41d4-a716-446655440001",
+        rating: 4,
+        content: "Pretty good",
+        createdAt: new Date("2026-01-01T00:00:00.000Z"),
+      };
+      mockReviewsService.getItemReview.mockResolvedValue(review as any);
+
+      const response = await request(app).get(
+        "/items/1/reviews/550e8400-e29b-41d4-a716-446655440000",
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.body.id).toBe(review.id);
+      expect(mockReviewsService.getItemReview).toHaveBeenCalledWith(
+        1,
+        "550e8400-e29b-41d4-a716-446655440000",
+      );
+    });
+
+    it("should return 404 when review is not found", async () => {
+      mockReviewsService.getItemReview.mockResolvedValue(null);
+
+      const response = await request(app).get(
+        "/items/1/reviews/550e8400-e29b-41d4-a716-446655440000",
+      );
+
+      expect(response.status).toBe(404);
+      expect(response.body.message).toBe("Review Not Found");
+    });
+
+    it("should fail validation for invalid review id", async () => {
+      const response = await request(app).get("/items/1/reviews/invalid");
+
+      expect(response.status).toBe(400);
+    });
+  });
+
+  describe("POST /items/:itemId/reviews", () => {
+    it("should create a review and return 201", async () => {
+      const payload = {
+        customerId: "550e8400-e29b-41d4-a716-446655440001",
+        rating: 5,
+        content: "Excellent",
+      };
+      const created = {
+        id: "550e8400-e29b-41d4-a716-446655440000",
+        itemId: 1,
+        ...payload,
+        createdAt: new Date("2026-01-01T00:00:00.000Z"),
+      };
+      mockReviewsService.createItemReview.mockResolvedValue(created as any);
+
+      const response = await request(app)
+        .post("/items/1/reviews")
+        .send(payload);
+
+      expect(response.status).toBe(201);
+      expect(response.body.id).toBe(created.id);
+      expect(mockReviewsService.createItemReview).toHaveBeenCalledWith(
+        1,
+        payload,
+      );
+    });
+
+    it("should return 404 when item or customer is not found", async () => {
+      mockReviewsService.createItemReview.mockResolvedValue(null);
+
+      const response = await request(app).post("/items/1/reviews").send({
+        customerId: "550e8400-e29b-41d4-a716-446655440001",
+        rating: 5,
+        content: "Excellent",
+      });
+
+      expect(response.status).toBe(404);
+      expect(response.body.message).toBe("Item or Customer Not Found");
+    });
+
+    it("should fail validation for out-of-range rating", async () => {
+      const response = await request(app).post("/items/1/reviews").send({
+        customerId: "550e8400-e29b-41d4-a716-446655440001",
+        rating: 0,
+        content: "Bad request",
+      });
+
+      expect(response.status).toBe(400);
+    });
+
+    it("should allow nullable content", async () => {
+      const payload = {
+        customerId: "550e8400-e29b-41d4-a716-446655440001",
+        rating: 4,
+        content: null,
+      };
+      mockReviewsService.createItemReview.mockResolvedValue({
+        id: "550e8400-e29b-41d4-a716-446655440000",
+        itemId: 1,
+        ...payload,
+        createdAt: new Date("2026-01-01T00:00:00.000Z"),
+      } as any);
+
+      const response = await request(app)
+        .post("/items/1/reviews")
+        .send(payload);
+
+      expect(response.status).toBe(201);
+    });
+  });
+
+  describe("DELETE /items/:itemId/reviews/:id", () => {
+    it("should delete review and return 200", async () => {
+      const deleted = {
+        id: "550e8400-e29b-41d4-a716-446655440000",
+        itemId: 1,
+        customerId: "550e8400-e29b-41d4-a716-446655440001",
+        rating: 2,
+        content: "Not great",
+        createdAt: new Date("2026-01-01T00:00:00.000Z"),
+      };
+      mockReviewsService.deleteItemReview.mockResolvedValue(deleted as any);
+
+      const response = await request(app).delete(
+        "/items/1/reviews/550e8400-e29b-41d4-a716-446655440000",
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.body.id).toBe(deleted.id);
+      expect(mockReviewsService.deleteItemReview).toHaveBeenCalledWith(
+        1,
+        "550e8400-e29b-41d4-a716-446655440000",
+      );
+    });
+
+    it("should return 404 when review to delete is missing", async () => {
+      mockReviewsService.deleteItemReview.mockResolvedValue(null);
+
+      const response = await request(app).delete(
+        "/items/1/reviews/550e8400-e29b-41d4-a716-446655440000",
+      );
+
+      expect(response.status).toBe(404);
+      expect(response.body.message).toBe("Review Not Found");
     });
   });
 

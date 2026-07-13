@@ -12,6 +12,10 @@ import {
   orderDTORequestSchema,
   orderItemsDTORequestSchema,
   idItemIdUUIDRequestSchema,
+  itemIdNumberRequestSchema,
+  reviewDTO,
+  reviewDTORequestSchema,
+  reviewIdItemIdRequestSchema,
 } from "./types";
 
 describe("Zod schemas validation", () => {
@@ -48,6 +52,27 @@ describe("Zod schemas validation", () => {
       const data = {params: {id: uuid}};
       const result = idUUIDRequestSchema.safeParse(data);
       expect(result.success).toBe(true);
+    });
+
+    describe("itemIdNumberRequestSchema", () => {
+      it("should validate numeric itemId in params", () => {
+        const data = {params: {itemId: 123}};
+        const result = itemIdNumberRequestSchema.safeParse(data);
+        expect(result.success).toBe(true);
+      });
+
+      it("should coerce string itemId to number", () => {
+        const data = {params: {itemId: "456"}};
+        const result = itemIdNumberRequestSchema.safeParse(data);
+        expect(result.success).toBe(true);
+        expect(result.data?.params.itemId).toBe(456);
+      });
+
+      it("should fail with invalid itemId", () => {
+        const data = {params: {itemId: "invalid"}};
+        const result = itemIdNumberRequestSchema.safeParse(data);
+        expect(result.success).toBe(false);
+      });
     });
 
     it("should fail with invalid UUID format", () => {
@@ -248,6 +273,48 @@ describe("Zod schemas validation", () => {
       expect(result.success).toBe(true);
     });
 
+    describe("reviewDTO schema", () => {
+      it("should validate review with all fields", () => {
+        const data = {
+          customerId: "550e8400-e29b-41d4-a716-446655440000",
+          rating: 5,
+          content: "Great item",
+        };
+        const result = reviewDTO.safeParse(data);
+        expect(result.success).toBe(true);
+      });
+
+      it("should allow null content", () => {
+        const data = {
+          customerId: "550e8400-e29b-41d4-a716-446655440000",
+          rating: 4,
+          content: null,
+        };
+        const result = reviewDTO.safeParse(data);
+        expect(result.success).toBe(true);
+      });
+
+      it("should enforce rating range", () => {
+        const data = {
+          customerId: "550e8400-e29b-41d4-a716-446655440000",
+          rating: 6,
+          content: "Too high rating",
+        };
+        const result = reviewDTO.safeParse(data);
+        expect(result.success).toBe(false);
+      });
+
+      it("should validate customerId as UUID", () => {
+        const data = {
+          customerId: "invalid",
+          rating: 4,
+          content: "Text",
+        };
+        const result = reviewDTO.safeParse(data);
+        expect(result.success).toBe(false);
+      });
+    });
+
     it("should allow optional id", () => {
       const data = {
         customerId: "550e8400-e29b-41d4-a716-446655440001",
@@ -336,6 +403,30 @@ describe("Zod schemas validation", () => {
       const result = orderDTORequestSchema.safeParse(data);
       expect(result.success).toBe(true);
     });
+
+    describe("reviewDTORequestSchema", () => {
+      it("should validate request with itemId params and body", () => {
+        const data = {
+          params: {itemId: "1"},
+          body: {
+            customerId: "550e8400-e29b-41d4-a716-446655440000",
+            rating: 5,
+            content: "Great item",
+          },
+        };
+        const result = reviewDTORequestSchema.safeParse(data);
+        expect(result.success).toBe(true);
+        expect(result.data?.params.itemId).toBe(1);
+      });
+
+      it("should fail if body is missing", () => {
+        const data = {
+          params: {itemId: 1},
+        };
+        const result = reviewDTORequestSchema.safeParse(data);
+        expect(result.success).toBe(false);
+      });
+    });
   });
 
   describe("orderItemsDTORequestSchema", () => {
@@ -413,6 +504,42 @@ describe("Zod schemas validation", () => {
       };
       const result = idItemIdUUIDRequestSchema.safeParse(data);
       expect(result.success).toBe(false);
+    });
+
+    describe("reviewIdItemIdRequestSchema", () => {
+      it("should validate itemId and review id", () => {
+        const data = {
+          params: {
+            itemId: "7",
+            id: "550e8400-e29b-41d4-a716-446655440000",
+          },
+        };
+        const result = reviewIdItemIdRequestSchema.safeParse(data);
+        expect(result.success).toBe(true);
+        expect(result.data?.params.itemId).toBe(7);
+      });
+
+      it("should fail with invalid review UUID", () => {
+        const data = {
+          params: {
+            itemId: 7,
+            id: "invalid",
+          },
+        };
+        const result = reviewIdItemIdRequestSchema.safeParse(data);
+        expect(result.success).toBe(false);
+      });
+
+      it("should fail with invalid itemId", () => {
+        const data = {
+          params: {
+            itemId: "invalid",
+            id: "550e8400-e29b-41d4-a716-446655440000",
+          },
+        };
+        const result = reviewIdItemIdRequestSchema.safeParse(data);
+        expect(result.success).toBe(false);
+      });
     });
   });
 });

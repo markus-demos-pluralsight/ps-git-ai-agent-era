@@ -12,6 +12,7 @@ model Item {
   name          String
   description   String?
   orders        OrderItem[]
+  reviews       Review[]
 }
 
 model Customer {
@@ -19,6 +20,7 @@ model Customer {
   name    String
   email   String
   orders  Order[]
+  reviews Review[]
 }
 
 model Order {
@@ -37,4 +39,15 @@ model OrderItem {
   item      Item @relation(fields: [itemId], references: [id])
   itemId    Int
   quantity  Int
+}
+
+model Review {
+  id         String   @id @default(uuid())
+  item       Item     @relation(fields: [itemId], references: [id])
+  itemId     Int
+  customer   Customer @relation(fields: [customerId], references: [id])
+  customerId String
+  rating     Int
+  content    String?
+  createdAt  DateTime @default(now())
 }

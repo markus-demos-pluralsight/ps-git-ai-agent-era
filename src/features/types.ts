@@ -1,11 +1,19 @@
-import { z } from "zod";
+import {z} from "zod";
 
 export const idNumberRequestSchema = z.object({
-  params: z.object({ id: z.coerce.number() }),
+  params: z.object({id: z.coerce.number()}),
 });
 
 export const idUUIDRequestSchema = z.object({
-  params: z.object({ id: z.string().uuid() }),
+  params: z.object({id: z.string().uuid()}),
+});
+
+export const itemIdNumberRequestSchema = z.object({
+  params: z.object({itemId: z.coerce.number()}),
+});
+
+export const idItemIdUUIDRequestSchema = z.object({
+  params: z.object({id: z.string().uuid(), itemId: z.coerce.number()}),
 });
 
 export type Item = {
@@ -32,7 +40,7 @@ export const itemDTORequestSchema = z.object({
 });
 
 export const queryRequestSchema = z.object({
-  params: z.object({ query: z.string() }),
+  params: z.object({query: z.string()}),
 });
 
 export type Customer = {
@@ -85,7 +93,7 @@ export const orderDTO = z.object({
 });
 
 export const pagingRequestSchema = z.object({
-  query: z.object({ start: z.coerce.number(), size: z.coerce.number() }),
+  query: z.object({start: z.coerce.number(), size: z.coerce.number()}),
 });
 
 export const orderDTORequestSchema = z.object({
@@ -93,7 +101,7 @@ export const orderDTORequestSchema = z.object({
 });
 
 export const orderItemsDTORequestSchema = z.object({
-  params: z.object({ id: z.string().uuid() }),
+  params: z.object({id: z.string().uuid()}),
   body: z.array(orderItemDTO),
 });
 
@@ -101,6 +109,31 @@ export type OrderDTO = z.infer<typeof orderDTO>;
 
 export type orderItemDTO = z.infer<typeof orderItemDTO>;
 
-export const idItemIdUUIDRequestSchema = z.object({
-  params: z.object({ id: z.string().uuid(), itemId: z.coerce.number() }),
+export type Review = {
+  id: string;
+  itemId: number;
+  customerId: string;
+  rating: number;
+  content: string | null;
+  createdAt: Date;
+};
+
+export const reviewDTO = z.object({
+  customerId: z.string().uuid(),
+  rating: z.coerce.number().int().min(1).max(5),
+  content: z.string().nullable(),
+});
+
+export type ReviewDTO = z.infer<typeof reviewDTO>;
+
+export const reviewDTORequestSchema = z.object({
+  params: z.object({itemId: z.coerce.number()}),
+  body: reviewDTO,
+});
+
+export const reviewIdItemIdRequestSchema = z.object({
+  params: z.object({
+    itemId: z.coerce.number(),
+    id: z.string().uuid(),
+  }),
 });
