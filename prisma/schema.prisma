@@ -8,11 +8,21 @@ datasource db {
 
 
 model Item {
-  id            Int     @id @default(autoincrement())
-  name          String
-  description   String?
-  orders        OrderItem[]
+  id          Int        @id @default(autoincrement())
+  name        String
+  description String?
+  category    Category   @relation(fields: [categoryId], references: [id])
+  categoryId  Int
+  orders      OrderItem[]
   reviews       Review[]
+}
+
+model Category {
+  id          Int      @id @default(autoincrement())
+  title       String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  items       Item[]
 }
 
 model Customer {

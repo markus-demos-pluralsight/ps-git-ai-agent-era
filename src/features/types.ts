@@ -19,6 +19,8 @@ export const idItemIdUUIDRequestSchema = z.object({
 export type Item = {
   id: number;
   name: string;
+  categoryId: number;
+  category?: Category;
   imageUrl?: string;
   staffReview?: string;
 };
@@ -31,6 +33,7 @@ export const itemDTO = z.object({
   id: z.optional(z.coerce.number()),
   name: z.string(),
   description: z.nullable(z.string()),
+  categoryId: z.coerce.number(),
 });
 
 export type ItemDTO = z.infer<typeof itemDTO>;
@@ -41,6 +44,24 @@ export const itemDTORequestSchema = z.object({
 
 export const queryRequestSchema = z.object({
   params: z.object({query: z.string()}),
+});
+
+export type Category = {
+  id: number;
+  title: string;
+  description: string | null;
+  createdAt: Date;
+};
+
+export const categoryDTO = z.object({
+  title: z.string(),
+  description: z.nullable(z.string()),
+});
+
+export type CategoryDTO = z.infer<typeof categoryDTO>;
+
+export const categoryDTORequestSchema = z.object({
+  body: categoryDTO,
 });
 
 export type Customer = {

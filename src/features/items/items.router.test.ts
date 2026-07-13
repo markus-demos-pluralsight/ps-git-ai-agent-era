@@ -24,8 +24,8 @@ describe("items router", () => {
   describe("GET /items", () => {
     it("should return all items with image urls", async () => {
       const mockItems = [
-        {id: 1, name: "Item 1"},
-        {id: 2, name: "Item 2"},
+        {id: 1, name: "Item 1", categoryId: 1},
+        {id: 2, name: "Item 2", categoryId: 2},
       ];
       mockItemsService.getItems.mockResolvedValue(mockItems as any);
 
@@ -62,6 +62,13 @@ describe("items router", () => {
         id: 1,
         name: "Test Item",
         description: "Test Description",
+        categoryId: 1,
+        category: {
+          id: 1,
+          title: "Camping Gear",
+          description: null,
+          createdAt: "2026-01-01T00:00:00.000Z",
+        },
       };
       mockItemsService.getItemDetail.mockResolvedValue(mockItem as any);
 
@@ -70,6 +77,7 @@ describe("items router", () => {
       expect(response.status).toBe(200);
       expect(response.body.id).toBe(1);
       expect(response.body.name).toBe("Test Item");
+      expect(response.body.categoryId).toBe(1);
     });
 
     it("should return 404 when item not found", async () => {
@@ -100,6 +108,7 @@ describe("items router", () => {
       mockItemsService.getItemDetail.mockResolvedValue({
         id: 42,
         name: "Item 42",
+        categoryId: 1,
       } as any);
 
       const response = await request(app).get("/items/42");
@@ -110,7 +119,11 @@ describe("items router", () => {
 
   describe("POST /items", () => {
     it("should create new item with 201 status", async () => {
-      const newItem = {name: "New Item", description: "Description"};
+      const newItem = {
+        name: "New Item",
+        description: "Description",
+        categoryId: 1,
+      };
       const createdItem = {id: 1, ...newItem};
       mockItemsService.upsertItem.mockResolvedValue(createdItem as any);
 
@@ -125,7 +138,7 @@ describe("items router", () => {
 
       const response = await request(app)
         .post("/items")
-        .send({name: "Item", description: null});
+        .send({name: "Item", description: null, categoryId: 1});
 
       expect(response.status).toBe(500);
       expect(response.body.message).toBe("Creation failed");
@@ -134,19 +147,28 @@ describe("items router", () => {
     it("should fail when name is missing", async () => {
       const response = await request(app).post("/items").send({
         description: "Description",
+        categoryId: 1,
       });
 
       expect(response.status).toBe(400);
     });
 
     it("should allow null description", async () => {
-      const item = {name: "Item", description: null};
+      const item = {name: "Item", description: null, categoryId: 2};
       const created = {id: 1, ...item};
       mockItemsService.upsertItem.mockResolvedValue(created as any);
 
       const response = await request(app).post("/items").send(item);
 
       expect(response.status).toBe(201);
+    });
+
+    it("should fail when categoryId is missing", async () => {
+      const response = await request(app)
+        .post("/items")
+        .send({name: "Item", description: null});
+
+      expect(response.status).toBe(400);
     });
   });
 
@@ -356,7 +378,12 @@ describe("items router", () => {
 
   describe("PUT /items", () => {
     it("should update item and return 200", async () => {
-      const updateItem = {id: 1, name: "Updated", description: "New desc"};
+      const updateItem = {
+        id: 1,
+        name: "Updated",
+        description: "New desc",
+        categoryId: 1,
+      };
       mockItemsService.upsertItem.mockResolvedValue(updateItem as any);
 
       const response = await request(app).put("/items").send(updateItem);
@@ -370,7 +397,7 @@ describe("items router", () => {
 
       const response = await request(app)
         .put("/items")
-        .send({id: 999, name: "Item", description: null});
+        .send({id: 999, name: "Item", description: null, categoryId: 1});
 
       expect(response.status).toBe(404);
       expect(response.body.message).toBe("Item Not Found");
@@ -391,7 +418,12 @@ describe("items router", () => {
     });
 
     it("should update item description to null", async () => {
-      const updateItem = {id: 1, name: "Item", description: null};
+      const updateItem = {
+        id: 1,
+        name: "Item",
+        description: null,
+        categoryId: 1,
+      };
       mockItemsService.upsertItem.mockResolvedValue(updateItem as any);
 
       const response = await request(app).put("/items").send(updateItem);
@@ -401,12 +433,25 @@ describe("items router", () => {
     });
 
     it("should pass updated data to service", async () => {
-      const updateItem = {id: 5, name: "Updated Item", description: "New"};
+      const updateItem = {
+        id: 5,
+        name: "Updated Item",
+        description: "New",
+        categoryId: 2,
+      };
       mockItemsService.upsertItem.mockResolvedValue(updateItem as any);
 
       await request(app).put("/items").send(updateItem);
 
       expect(mockItemsService.upsertItem).toHaveBeenCalledWith(updateItem);
+    });
+
+    it("should require categoryId field", async () => {
+      const response = await request(app)
+        .put("/items")
+        .send({id: 1, name: "Item", description: null});
+
+      expect(response.status).toBe(400);
     });
   });
 });

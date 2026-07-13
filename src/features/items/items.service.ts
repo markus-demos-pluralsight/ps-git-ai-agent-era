@@ -8,6 +8,8 @@ export function getItems(): Promise<Item[]> {
     select: {
       id: true,
       name: true,
+      categoryId: true,
+      category: true,
     },
   });
 }
@@ -15,6 +17,9 @@ export function getItems(): Promise<Item[]> {
 export function getItemDetail(itemId: number): Promise<ItemDetail | null> {
   return prisma.item.findFirst({
     where: {id: itemId},
+    include: {
+      category: true,
+    },
   });
 }
 
@@ -26,10 +31,15 @@ export function upsertItem(item: ItemDTO): Promise<Item | null> {
     update: {
       name: item.name,
       description: item.description,
+      categoryId: item.categoryId,
     },
     create: {
       name: item.name,
       description: item.description,
+      categoryId: item.categoryId,
+    },
+    include: {
+      category: true,
     },
   });
 }
@@ -38,6 +48,9 @@ export function deleteItem(itemId: number): Promise<Item | null> {
   return prisma.item
     .delete({
       where: {id: itemId},
+      include: {
+        category: true,
+      },
     })
     .catch((error: unknown) => {
       if (

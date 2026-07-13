@@ -47,6 +47,11 @@ describe("routes", () => {
       expect(response.status).not.toBe(404);
     });
 
+    it("should have categories router mounted", async () => {
+      const response = await request(app).get("/api/categories");
+      expect(response.status).not.toBe(404);
+    });
+
     it("should have orders router mounted", async () => {
       const response = await request(app).get("/api/orders");
       // Will fail validation but route should exist

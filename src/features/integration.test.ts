@@ -4,19 +4,25 @@ import express, {Express} from "express";
 import {customersRouter} from "./customers/customers.router";
 import {itemsRouter} from "./items/items.router";
 import {ordersRouter} from "./orders/orders.router";
+import {categoriesRouter} from "./categories/categories.router";
 import * as customersService from "./customers/customers.service";
 import * as itemsService from "./items/items.service";
 import * as ordersService from "./orders/orders.service";
+import * as categoriesService from "./categories/categories.service";
 
 jest.mock("./customers/customers.service");
 jest.mock("./items/items.service");
 jest.mock("./orders/orders.service");
+jest.mock("./categories/categories.service");
 
 const mockCustomersService = customersService as jest.Mocked<
   typeof customersService
 >;
 const mockItemsService = itemsService as jest.Mocked<typeof itemsService>;
 const mockOrdersService = ordersService as jest.Mocked<typeof ordersService>;
+const mockCategoriesService = categoriesService as jest.Mocked<
+  typeof categoriesService
+>;
 
 describe("Integration - Service Coverage", () => {
   let app: Express;
@@ -28,6 +34,7 @@ describe("Integration - Service Coverage", () => {
     app.use("/customers", customersRouter);
     app.use("/items", itemsRouter);
     app.use("/orders", ordersRouter);
+    app.use("/categories", categoriesRouter);
   });
 
   describe("Customer search edge cases", () => {
@@ -58,7 +65,11 @@ describe("Integration - Service Coverage", () => {
 
   describe("Item search via code paths", () => {
     it("should handle creation with auto-generated id", async () => {
-      const newItem = {name: "New Item", description: "Description"};
+      const newItem = {
+        name: "New Item",
+        description: "Description",
+        categoryId: 1,
+      };
       const created = {id: 100, ...newItem};
       mockItemsService.upsertItem.mockResolvedValue(created as any);
 
@@ -69,8 +80,8 @@ describe("Integration - Service Coverage", () => {
     });
 
     it("should handle multiple operations sequentially", async () => {
-      const item1 = {name: "Item 1", description: null};
-      const item2 = {name: "Item 2", description: "Desc"};
+      const item1 = {name: "Item 1", description: null, categoryId: 1};
+      const item2 = {name: "Item 2", description: "Desc", categoryId: 2};
 
       mockItemsService.upsertItem
         .mockResolvedValueOnce({id: 1, ...item1} as any)
@@ -82,6 +93,24 @@ describe("Integration - Service Coverage", () => {
       expect(res1.status).toBe(201);
       expect(res2.status).toBe(201);
       expect(mockItemsService.upsertItem).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe("Category routes through integration app", () => {
+    it("should fetch all categories", async () => {
+      mockCategoriesService.getCategories.mockResolvedValue([
+        {
+          id: 1,
+          title: "Camping Gear",
+          description: null,
+          createdAt: new Date().toISOString(),
+        },
+      ] as any);
+
+      const response = await request(app).get("/categories");
+
+      expect(response.status).toBe(200);
+      expect(response.body).toHaveLength(1);
     });
   });
 
