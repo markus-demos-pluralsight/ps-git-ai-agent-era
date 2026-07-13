@@ -8,6 +8,13 @@ jest.mock("../config/prisma", () => {
       findFirst: jest.fn(),
       upsert: jest.fn(),
       delete: jest.fn(),
+      update: jest.fn(),
+    },
+    category: {
+      findMany: jest.fn(),
+      create: jest.fn(),
+      upsert: jest.fn(),
+      delete: jest.fn(),
     },
     customer: {
       findMany: jest.fn(),

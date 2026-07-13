@@ -11,16 +11,33 @@ export const swaggerOutputFile = path.resolve(
 const swaggerDoc = {
   info: {
     title: "Carved Rock API",
-    description: "REST API for items, customers, and orders.",
+    description: "REST API for items, categories, customers, and orders.",
     version: "1.0.0",
   },
 };
 
 const schemaExamples = {
+  category: {
+    id: 1,
+    title: "Camping Gear",
+    description: "Outdoor essentials for tents, camp cooking, and shelter.",
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+  categoryDTO: {
+    title: "Camping Gear",
+    description: "Outdoor essentials for tents, camp cooking, and shelter.",
+  },
   item: {
     id: 1,
     name: "Trail Backpack",
     description: "Durable hiking backpack with hydration sleeve.",
+    categoryId: 1,
+    category: {
+      id: 1,
+      title: "Camping Gear",
+      description: "Outdoor essentials for tents, camp cooking, and shelter.",
+      createdAt: "2026-01-01T00:00:00.000Z",
+    },
     imageUrl: "http://localhost:3000/images/1.jpg",
     staffReview: "Great for day hikes and weekend trips.",
   },
@@ -28,6 +45,7 @@ const schemaExamples = {
     id: 1,
     name: "Trail Backpack",
     description: "Durable hiking backpack with hydration sleeve.",
+    categoryId: 1,
   },
   customer: {
     id: "6f496f1f-7ec2-4ecd-96eb-89e95ef5f36f",
@@ -120,12 +138,32 @@ const componentSchemas = {
       ],
     },
   },
+  Category: {
+    type: "object",
+    properties: {
+      id: {type: "integer"},
+      title: {type: "string"},
+      description: {type: "string", nullable: true},
+      createdAt: {type: "string", format: "date-time"},
+    },
+    example: schemaExamples.category,
+  },
+  CategoryDTO: {
+    type: "object",
+    properties: {
+      title: {type: "string"},
+      description: {type: "string", nullable: true},
+    },
+    example: schemaExamples.categoryDTO,
+  },
   Item: {
     type: "object",
     properties: {
       id: {type: "integer"},
       name: {type: "string"},
-      description: {type: "string"},
+      description: {type: "string", nullable: true},
+      categoryId: {type: "integer"},
+      category: {$ref: "#/components/schemas/Category"},
       imageUrl: {type: "string"},
       staffReview: {type: "string"},
     },
@@ -136,7 +174,9 @@ const componentSchemas = {
     properties: {
       id: {type: "integer"},
       name: {type: "string"},
-      description: {type: "string"},
+      description: {type: "string", nullable: true},
+      categoryId: {type: "integer"},
+      category: {$ref: "#/components/schemas/Category"},
       imageUrl: {type: "string"},
       staffReview: {type: "string"},
     },
@@ -147,7 +187,8 @@ const componentSchemas = {
     properties: {
       id: {type: "integer"},
       name: {type: "string"},
-      description: {type: "string"},
+      description: {type: "string", nullable: true},
+      categoryId: {type: "integer"},
     },
     example: schemaExamples.itemDTO,
   },

@@ -6,6 +6,8 @@ import {
   queryRequestSchema,
   customerDTO,
   customerDTORequestSchema,
+  categoryDTO,
+  categoryDTORequestSchema,
   orderItemDTO,
   orderDTO,
   pagingRequestSchema,
@@ -69,6 +71,7 @@ describe("Zod schemas validation", () => {
         id: 1,
         name: "Test Item",
         description: "A test item",
+        categoryId: 1,
       };
       const result = itemDTO.safeParse(data);
       expect(result.success).toBe(true);
@@ -79,6 +82,7 @@ describe("Zod schemas validation", () => {
         id: "123",
         name: "Test Item",
         description: null,
+        categoryId: 5,
       };
       const result = itemDTO.safeParse(data);
       expect(result.success).toBe(true);
@@ -89,6 +93,7 @@ describe("Zod schemas validation", () => {
       const data = {
         name: "Test Item",
         description: "Description",
+        categoryId: 1,
       };
       const result = itemDTO.safeParse(data);
       expect(result.success).toBe(true);
@@ -98,6 +103,7 @@ describe("Zod schemas validation", () => {
       const data = {
         name: "Test Item",
         description: null,
+        categoryId: 1,
       };
       const result = itemDTO.safeParse(data);
       expect(result.success).toBe(true);
@@ -105,6 +111,15 @@ describe("Zod schemas validation", () => {
 
     it("should require name", () => {
       const data = {
+        description: "Description",
+      };
+      const result = itemDTO.safeParse(data);
+      expect(result.success).toBe(false);
+    });
+
+    it("should require categoryId", () => {
+      const data = {
+        name: "Test Item",
         description: "Description",
       };
       const result = itemDTO.safeParse(data);
@@ -118,10 +133,57 @@ describe("Zod schemas validation", () => {
         body: {
           name: "Test Item",
           description: "Description",
+          categoryId: 1,
         },
       };
       const result = itemDTORequestSchema.safeParse(data);
       expect(result.success).toBe(true);
+    });
+
+    describe("categoryDTO schema", () => {
+      it("should validate category with all fields", () => {
+        const data = {
+          title: "Camping Gear",
+          description: "Outdoor essentials",
+        };
+        const result = categoryDTO.safeParse(data);
+        expect(result.success).toBe(true);
+      });
+
+      it("should allow null description", () => {
+        const data = {
+          title: "Hydration",
+          description: null,
+        };
+        const result = categoryDTO.safeParse(data);
+        expect(result.success).toBe(true);
+      });
+
+      it("should require title", () => {
+        const data = {
+          description: "Outdoor essentials",
+        };
+        const result = categoryDTO.safeParse(data);
+        expect(result.success).toBe(false);
+      });
+    });
+
+    describe("categoryDTORequestSchema", () => {
+      it("should validate request with body", () => {
+        const data = {
+          body: {
+            title: "Camping Gear",
+            description: "Outdoor essentials",
+          },
+        };
+        const result = categoryDTORequestSchema.safeParse(data);
+        expect(result.success).toBe(true);
+      });
+
+      it("should fail without body", () => {
+        const result = categoryDTORequestSchema.safeParse({});
+        expect(result.success).toBe(false);
+      });
     });
 
     it("should fail without body", () => {
