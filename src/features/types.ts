@@ -12,6 +12,13 @@ export const itemIdNumberRequestSchema = z.object({
   params: z.object({itemId: z.coerce.number()}),
 });
 
+export const itemListRequestSchema = z.object({
+  query: z.object({
+    sortBy: z.enum(["id", "name"]).optional(),
+    sortDirection: z.enum(["asc", "desc"]).optional(),
+  }),
+});
+
 export const idItemIdUUIDRequestSchema = z.object({
   params: z.object({id: z.string().uuid(), itemId: z.coerce.number()}),
 });

@@ -14,6 +14,7 @@ import {
   orderDTORequestSchema,
   orderItemsDTORequestSchema,
   idItemIdUUIDRequestSchema,
+  itemListRequestSchema,
   itemIdNumberRequestSchema,
   reviewDTO,
   reviewDTORequestSchema,
@@ -148,6 +149,39 @@ describe("Zod schemas validation", () => {
         description: "Description",
       };
       const result = itemDTO.safeParse(data);
+      expect(result.success).toBe(false);
+    });
+  });
+
+  describe("itemListRequestSchema", () => {
+    it("should allow no sort params", () => {
+      const result = itemListRequestSchema.safeParse({query: {}});
+      expect(result.success).toBe(true);
+    });
+
+    it("should validate sortBy and sortDirection", () => {
+      const result = itemListRequestSchema.safeParse({
+        query: {sortBy: "name", sortDirection: "desc"},
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.data?.query.sortBy).toBe("name");
+      expect(result.data?.query.sortDirection).toBe("desc");
+    });
+
+    it("should fail with invalid sortBy", () => {
+      const result = itemListRequestSchema.safeParse({
+        query: {sortBy: "price"},
+      });
+
+      expect(result.success).toBe(false);
+    });
+
+    it("should fail with invalid sortDirection", () => {
+      const result = itemListRequestSchema.safeParse({
+        query: {sortDirection: "down"},
+      });
+
       expect(result.success).toBe(false);
     });
   });

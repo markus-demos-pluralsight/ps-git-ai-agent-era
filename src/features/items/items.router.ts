@@ -2,6 +2,7 @@ import express from "express";
 import {upsertItem, deleteItem, getItemDetail, getItems} from "./items.service";
 import {
   idNumberRequestSchema,
+  itemListRequestSchema,
   itemDTORequestSchema,
   itemIdNumberRequestSchema,
   reviewDTORequestSchema,
@@ -18,11 +19,16 @@ import {
 /* #swagger.routePrefix = "/api/items" */
 export const itemsRouter = express.Router();
 
-itemsRouter.get("/", async (req, res) => {
+itemsRouter.get("/", validate(itemListRequestSchema), async (req, res) => {
   /* #swagger.tags = ['Items'] */
   /* #swagger.summary = 'List items' */
+  /* #swagger.parameters['sortBy'] = { in: 'query', required: false, type: 'string', enum: ['id', 'name'] } */
+  /* #swagger.parameters['sortDirection'] = { in: 'query', required: false, type: 'string', enum: ['asc', 'desc'] } */
   /* #swagger.responses[200] = { description: 'Items', schema: [{ $ref: '#/components/schemas/Item' }] } */
-  const items = await getItems();
+  const data = itemListRequestSchema.parse(req);
+  const sortBy = data.query.sortBy ?? "id";
+  const sortDirection = data.query.sortDirection ?? "asc";
+  const items = await getItems(sortBy, sortDirection);
   items.forEach((item) => {
     item.imageUrl = buildImageUrl(req, item.id);
   });

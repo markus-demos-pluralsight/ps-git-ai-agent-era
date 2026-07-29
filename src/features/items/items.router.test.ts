@@ -54,6 +54,40 @@ describe("items router", () => {
       expect(response.status).toBe(200);
       expect(response.body).toEqual([]);
     });
+
+    it("should use default sorting when no params are provided", async () => {
+      mockItemsService.getItems.mockResolvedValue([]);
+
+      const response = await request(app).get("/items");
+
+      expect(response.status).toBe(200);
+      expect(mockItemsService.getItems).toHaveBeenCalledWith("id", "asc");
+    });
+
+    it("should pass sortBy and sortDirection to service", async () => {
+      mockItemsService.getItems.mockResolvedValue([]);
+
+      const response = await request(app).get(
+        "/items?sortBy=name&sortDirection=desc",
+      );
+
+      expect(response.status).toBe(200);
+      expect(mockItemsService.getItems).toHaveBeenCalledWith("name", "desc");
+    });
+
+    it("should return 400 for invalid sortBy", async () => {
+      const response = await request(app).get("/items?sortBy=price");
+
+      expect(response.status).toBe(400);
+      expect(mockItemsService.getItems).not.toHaveBeenCalled();
+    });
+
+    it("should return 400 for invalid sortDirection", async () => {
+      const response = await request(app).get("/items?sortDirection=down");
+
+      expect(response.status).toBe(400);
+      expect(mockItemsService.getItems).not.toHaveBeenCalled();
+    });
   });
 
   describe("GET /items/:id", () => {

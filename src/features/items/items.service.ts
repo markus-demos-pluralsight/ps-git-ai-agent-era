@@ -3,8 +3,14 @@ import {Item, ItemDTO, ItemDetail} from "../types";
 import {prisma} from "../../config/prisma";
 import {PrismaClientKnownRequestError} from "@prisma/client/runtime/client";
 
-export function getItems(): Promise<Item[]> {
+export function getItems(
+  sortBy: "id" | "name" = "id",
+  sortDirection: "asc" | "desc" = "asc",
+): Promise<Item[]> {
   return prisma.item.findMany({
+    orderBy: {
+      [sortBy]: sortDirection,
+    },
     select: {
       id: true,
       name: true,
